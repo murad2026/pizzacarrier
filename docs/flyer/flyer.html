@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Pizza Carrier flyer</title>
+<style>
+@font-face{font-family:Archivo;src:url(assets/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:"Barlow SC";src:url(assets/barlow-semi-condensed-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:"Barlow SC";src:url(assets/barlow-semi-condensed-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:"Barlow SC";src:url(assets/barlow-semi-condensed-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:"Barlow SC";src:url(assets/barlow-semi-condensed-latin-700-normal.woff2);font-weight:700}
+@page{size:8.5in 11in;margin:0}
+:root{--navy:#2A498C;--navy-d:#1F3870;--orange:#E0622F;--orange-d:#B84A1C;--sky:#BED2DD;--sky-s:#E9F0F4;--ink:#1E2B45}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#fff}
+body{font-family:"Barlow SC",sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:8.5in;height:11in;position:relative;overflow:hidden;display:flex;flex-direction:column;page-break-after:always}
+.h{font-family:Archivo;font-stretch:125%;font-weight:800;color:var(--navy);text-transform:uppercase;line-height:1.02}
+.topbar{height:.14in;background:var(--navy)}
+.foot{margin-top:auto;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:.22in .45in;border-left:.12in solid var(--orange)}
+.foot-co b{display:block;font-family:Archivo;font-stretch:125%;font-weight:800;font-size:17pt;letter-spacing:.04em}
+.foot-co span{font-size:13pt;opacity:.95}
+.foot-phone{background:#fff;color:var(--navy);font-family:Archivo;font-stretch:100%;font-weight:800;font-size:24pt;padding:.06in .2in;border-radius:.08in}
+/* front */
+.f-hero{display:grid;grid-template-columns:1fr 3.2in;gap:.25in;padding:.28in .45in 0;align-items:start}
+.f-hero h1{font-size:27pt;font-weight:600}
+.f-hero h1 b{font-weight:800;display:block}
+.f-hero p{font-size:14pt;line-height:1.3;margin-top:.12in;color:var(--navy-d)}
+.photo{width:100%;height:4.1in;object-fit:cover;border-radius:.14in}
+.feat{display:flex;align-items:center;gap:.2in;margin-top:.14in}
+.stamp{width:1.2in;height:1.2in;flex:none}
+.feat ul{list-style:none}
+.feat li{font-family:Archivo;font-stretch:125%;font-weight:800;color:var(--navy);font-size:13.5pt;line-height:1.3;letter-spacing:.04em}
+.brand{display:flex;align-items:center;gap:.16in;padding:.14in .45in .14in}
+.brand img{height:.72in}
+.brand .h{font-size:36pt;color:var(--orange);letter-spacing:.06em}
+.how{flex:1;align-content:center;background:var(--sky);padding:.16in .45in .18in;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.16in}
+.how h2{grid-column:1/-1;font-size:15pt}
+.step{background:#fff;border-radius:.12in;padding:.12in .12in .14in}
+.step svg{width:100%;height:auto;background:var(--sky-s);border-radius:.08in}
+.step .lbl{display:flex;align-items:center;gap:.08in;margin-top:.08in} .step .n{flex:none;display:grid;place-items:center;width:.3in;height:.3in;border-radius:50%;background:var(--navy);color:#fff;font-family:Archivo;font-weight:800;font-size:11pt}
+.step b{font-size:13pt;color:var(--navy);line-height:1.15}
+.how-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:.2in}
+.timer{font-family:Archivo;font-stretch:125%;font-weight:800;color:var(--orange-d);font-size:15pt;background:#fff;border-radius:999px;padding:.07in .22in}
+.qr{display:flex;align-items:center;gap:.14in;background:#fff;border-radius:.12in;padding:.1in .16in}
+.qr img{width:.95in;height:.95in}
+.qr span{font-family:Archivo;font-stretch:110%;font-weight:800;color:var(--navy);font-size:12pt;line-height:1.15;max-width:1.7in}
+/* back */
+.b-head{display:flex;align-items:center;gap:.18in;padding:.32in .45in .12in}
+.b-head img{height:.7in}
+.b-head .h{font-size:26pt}
+.b-head .h small{display:block;font-size:13pt;color:var(--orange-d);letter-spacing:.08em;margin-top:.04in}
+.b-grid{display:grid;grid-template-columns:1fr 1fr;gap:.2in;padding:.12in .45in}
+.card{background:var(--sky-s);border-radius:.14in;padding:.18in .22in}
+.card h3{font-family:Archivo;font-stretch:125%;font-weight:800;color:var(--navy);font-size:13pt;text-transform:uppercase;margin-bottom:.08in}
+dl div{display:flex;justify-content:space-between;border-bottom:1px solid #C9D6DF;padding:.07in 0;font-size:14pt}
+dt{color:#4A5A72} dd{font-weight:700;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:14pt}
+th{text-align:left;font-family:Archivo;font-stretch:125%;font-size:9.5pt;color:var(--navy);letter-spacing:.05em;padding:.04in 0}
+td{border-bottom:1px solid #C9D6DF;padding:.065in 0}
+td:last-child{font-weight:700;color:var(--navy);white-space:nowrap}
+td i{display:inline-block;width:.14in;height:.14in;background:var(--orange);border-radius:.02in;margin-left:.04in;vertical-align:-.01in}
+.note{font-size:12pt;color:#4A5A72;margin-top:.08in}
+.extra{padding:.04in .45in .1in;display:flex;gap:.2in}
+.extra p{flex:1;font-size:13.5pt;line-height:1.3;border-left:.06in solid var(--orange);padding-left:.12in;color:var(--navy-d)}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:.2in;padding:.12in .45in}
+.price{border:2px solid var(--sky);border-radius:.14in;padding:.16in .22in}
+.price.feat2{border-color:var(--orange)}
+.tag{display:inline-block;font-weight:700;font-size:10.5pt;padding:.02in .12in;border-radius:999px;background:var(--orange-d);color:#fff}
+.price.plain .tag{background:var(--sky);color:var(--navy)}
+.price h4{font-family:Archivo;font-stretch:125%;font-weight:800;color:var(--navy);font-size:15pt;margin:.06in 0 .02in;text-transform:uppercase}
+.big{font-family:Archivo;font-stretch:125%;font-weight:800;color:var(--navy);font-size:30pt;line-height:1}
+.big small{font-family:"Barlow SC";font-size:13pt;font-weight:500;color:#4A5A72}
+.price ul{list-style:none;margin-top:.08in;font-size:13.5pt;line-height:1.4}
+.price li{position:relative;padding-left:.24in} .price li::before{content:"";position:absolute;left:.02in;top:.07in;width:.1in;height:.05in;border-left:2.5px solid var(--orange-d);border-bottom:2.5px solid var(--orange-d);transform:rotate(-45deg)}
+.order{display:flex;align-items:center;gap:.25in;margin:.12in .45in .25in;background:var(--navy);color:#fff;border-radius:.14in;padding:.18in .25in}
+.order img{width:1.3in;height:1.3in;background:#fff;padding:.06in;border-radius:.08in}
+.order .h{color:#fff;font-size:17pt}
+.order p{font-size:14pt;margin-top:.06in;line-height:1.3}
+.order .stamp{width:1.15in;height:1.15in;margin-left:auto}
+</style></head><body>
+<!-- FRONT -->
+<section class="page">
+<div class="topbar"></div>
+<div class="f-hero">
+ <div>
+  <h1 class="h">Carry up to 4 pizza boxes <b>with one hand</b></h1>
+  <p>Specially designed for carrying pizza boxes, these bags feature precision cut corner slots to securely hold boxes. The smart design keeps boxes perfectly leveled.</p>
+  <div class="feat"><svg class="stamp" viewBox="0 0 200 200" aria-label="US Patent Pending"><circle cx="100" cy="100" r="96" fill="#E0622F"/><circle cx="100" cy="100" r="80" fill="none" stroke="#fff" stroke-width="3"/><g transform="rotate(-20 100 100)" fill="#fff" text-anchor="middle" font-family="Archivo" font-weight="800" style="font-stretch:125%"><text x="100" y="78" font-size="30" letter-spacing="2">US</text><text x="100" y="114" font-size="30" letter-spacing="1">PATENT</text><text x="100" y="142" font-size="19" font-weight="600" letter-spacing="3">PENDING</text></g></svg><ul><li>CONVENIENT</li><li>DURABLE</li><li>FLEXIBLE</li><li>TRANSPARENT</li></ul></div>
+ </div>
+ <img class="photo" src="assets/photo-right.jpg" alt="">
+</div>
+<div class="brand"><img src="assets/logo.svg" alt=""><div class="h">Pizza Carrier</div></div>
+<div class="how">
+ <h2 class="h">How it works</h2>
+ <div class="step"><svg viewBox="0 0 240 120"><rect x="10" y="40" width="220" height="40" rx="6" fill="#fff" stroke="#2A498C" stroke-width="2"/><path d="M26 50 Q32 60 26 70" fill="none" stroke="#2A498C" stroke-width="3" stroke-linecap="round"/><path d="M214 50 Q208 60 214 70" fill="none" stroke="#2A498C" stroke-width="3" stroke-linecap="round"/><path d="M58 60 C58 51 66 48 74 49 L100 55 C104 56 104 64 100 65 L74 71 C66 72 58 69 58 60 Z" fill="#BED2DD" stroke="#2A498C" stroke-width="1.5"/><path d="M140 60 C140 51 148 48 156 49 L182 55 C186 56 186 64 182 65 L156 71 C148 72 140 69 140 60 Z" fill="#BED2DD" stroke="#2A498C" stroke-width="1.5"/><path d="M120 42 V78" stroke="#2A498C" stroke-width="1.2" stroke-dasharray="3 3"/></svg><div class="lbl"><span class="n">1</span><b>Spread the Pizza Carrier on the table</b></div></div>
+ <div class="step"><svg viewBox="0 0 240 120"><rect x="10" y="40" width="220" height="40" rx="6" fill="#fff" stroke="#2A498C" stroke-width="2"/><path d="M26 50 Q32 60 26 70" fill="none" stroke="#2A498C" stroke-width="3" stroke-linecap="round"/><path d="M214 50 Q208 60 214 70" fill="none" stroke="#2A498C" stroke-width="3" stroke-linecap="round"/><path d="M58 60 C58 51 66 48 74 49 L100 55 C104 56 104 64 100 65 L74 71 C66 72 58 69 58 60 Z" fill="#BED2DD" stroke="#2A498C" stroke-width="1.5"/><path d="M140 60 C140 51 148 48 156 49 L182 55 C186 56 186 64 182 65 L156 71 C148 72 140 69 140 60 Z" fill="#BED2DD" stroke="#2A498C" stroke-width="1.5"/><path d="M120 42 V78" stroke="#2A498C" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="85" y="25" width="70" height="70" rx="3" transform="rotate(45 120 60)" fill="#F4C79F" stroke="#E0622F" stroke-width="2.5"/><circle cx="120" cy="60" r="14" fill="none" stroke="#B84A1C" stroke-width="2"/></svg><div class="lbl"><span class="n">2</span><b>Place the boxes diagonally</b></div></div>
+ <div class="step"><svg viewBox="0 0 240 120"><rect x="72" y="40" width="96" height="13" rx="2" fill="#E0622F"/><rect x="72" y="55" width="96" height="13" rx="2" fill="#E0622F"/><rect x="72" y="70" width="96" height="13" rx="2" fill="#E0622F"/><rect x="72" y="85" width="96" height="13" rx="2" fill="#E0622F"/><rect x="68" y="98" width="104" height="8" rx="3" fill="#2A498C"/><path d="M114 26 L74 103 M126 26 L166 103" stroke="#2A498C" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="120" cy="16" r="9" fill="none" stroke="#2A498C" stroke-width="5"/></svg><div class="lbl"><span class="n">3</span><b>Fold the handles</b></div></div>
+ <div class="how-foot"><span class="timer"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg> 9 seconds to set up</span><div class="qr"><img src="assets/qr-flyer.svg" alt=""><span>Scan to watch the video &amp; get a free Test Drive</span></div></div>
+</div>
+<footer class="foot"><div class="foot-co"><b>TRADE CONTINENTAL INC.</b><span>info@carrierforpizza.com · carrierforpizza.com</span></div><div class="foot-phone">781.888.2946</div></footer>
+</section>
+<!-- BACK -->
+<section class="page">
+<div class="topbar"></div>
+<div class="b-head"><img src="assets/logo.svg" alt=""><div class="h">Pizza Carrier<small>PIZZA BOX CARRY BAG · SPECIFICATIONS</small></div></div>
+<div class="b-grid">
+ <div class="card"><h3>Specifications</h3><dl>
+  <div><dt>Load capacity</dt><dd>11 lb</dd></div>
+  <div><dt>Bag size</dt><dd>7.9" × 25.6"</dd></div>
+  <div><dt>Thickness</dt><dd>1.38 mil</dd></div>
+  <div><dt>Material</dt><dd>Recyclable HDPE</dd></div>
+  <div><dt>Set-up time</dt><dd>9 seconds</dd></div>
+ </dl></div>
+ <div class="card"><h3>Boxes per bag</h3><table><tr><th>BOX SIZE</th><th>MAX BOXES</th></tr>
+  <tr><td>10" × 10"</td><td>4 <i></i><i></i><i></i><i></i></td></tr><tr><td>12" × 12"</td><td>4 <i></i><i></i><i></i><i></i></td></tr>
+  <tr><td>14" × 14"</td><td>4 <i></i><i></i><i></i><i></i></td></tr><tr><td>15" × 15"</td><td>4 <i></i><i></i><i></i><i></i></td></tr>
+  <tr><td>16" × 16"</td><td>3 <i></i><i></i><i></i></td></tr><tr><td>18" × 18"</td><td>1 <i></i></td></tr></table>
+  <p class="note">Total load up to 11 lb.</p></div>
+</div>
+<div class="extra">
+ <p>Also fits cake and pastry boxes: any square or round box of a suitable size.</p>
+ <p>Your logo on the bags: custom printing for orders of 60 cases or more.</p>
+</div>
+<div class="prices">
+ <div class="price feat2"><span class="tag">Try it first</span><h4>Free Test Drive</h4><div class="big">FREE</div>
+  <ul><li>50 carriers</li><li>Free shipping, ships within 48 hours</li><li>One per business</li></ul></div>
+ <div class="price plain"><span class="tag">For daily use</span><h4>Order a Case</h4><div class="big">$35 <small>per case</small></div>
+  <ul><li>300 carriers per case</li><li>Shipping $5.99 per order</li><li>Ships within 48 hours to all US states</li></ul></div>
+</div>
+<div class="order"><img src="assets/qr-flyer.svg" alt=""><div><div class="h">Scan to order</div><p>Get a free Test Drive or order cases at<br><b>carrierforpizza.com</b></p></div><svg class="stamp" viewBox="0 0 200 200" aria-label="US Patent Pending"><circle cx="100" cy="100" r="96" fill="#E0622F"/><circle cx="100" cy="100" r="80" fill="none" stroke="#fff" stroke-width="3"/><g transform="rotate(-20 100 100)" fill="#fff" text-anchor="middle" font-family="Archivo" font-weight="800" style="font-stretch:125%"><text x="100" y="78" font-size="30" letter-spacing="2">US</text><text x="100" y="114" font-size="30" letter-spacing="1">PATENT</text><text x="100" y="142" font-size="19" font-weight="600" letter-spacing="3">PENDING</text></g></svg></div>
+<footer class="foot"><div class="foot-co"><b>TRADE CONTINENTAL INC.</b><span>info@carrierforpizza.com · carrierforpizza.com</span></div><div class="foot-phone">781.888.2946</div></footer>
+</section>
+</body></html>

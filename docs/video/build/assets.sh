@@ -1,0 +1,8 @@
+#!/bin/bash
+# Makes the WRONG/RIGHT badges, the end card and the narration into OUT_DIR. Usage: assets.sh OUT_DIR
+set -e; O=$1; mkdir -p "$O"; F=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf; FR=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+convert -size 840x320 xc:none -fill '#D93025' -draw 'circle 160,160 160,10' -stroke white -strokewidth 34 -draw 'line 100,100 220,220' -draw 'line 220,100 100,220' -stroke none -fill '#D93025' -draw 'roundrectangle 330,95 830,225 65,65' -font $F -pointsize 92 -fill white -annotate +375+195 'WRONG' -resize 50% "$O/badge-wrong.png"
+convert -size 840x320 xc:none -fill '#2E9E5B' -draw 'circle 160,160 160,10' -stroke white -strokewidth 34 -fill none -draw 'polyline 92,168 140,218 232,108' -stroke none -fill '#2E9E5B' -draw 'roundrectangle 330,95 800,225 65,65' -font $F -pointsize 92 -fill white -annotate +375+195 'RIGHT' -resize 50% "$O/badge-right.png"
+D="fill '#E0622F' stroke none roundrectangle 32,141 480,205 6,6 roundrectangle 32,218 480,282 6,6 roundrectangle 32,294 480,358 6,6 roundrectangle 32,371 480,435 6,6 fill '#2A498C' roundrectangle 19,435 493,470 13,13 fill none stroke '#2A498C' stroke-width 29 stroke-linecap round line 227,99 38,451 line 285,99 474,451 stroke-width 26 circle 256,58 256,96"
+convert -size 512x512 xc:none -draw "$D" -resize 50% -trim +repage "$O/logo.png"
+convert -size 1920x1080 xc:white \( "$O/logo.png" -resize 340x \) -gravity north -geometry +0+170 -composite -font $F -pointsize 96 -fill '#2A498C' -annotate +0+600 'PIZZA CARRIER' -font $FR -pointsize 51 -fill '#2A498C' -annotate +0+738 'Carry up to 4 pizza boxes with one hand.' -font $F -pointsize 57 -fill '#B84A1C' -annotate +0+862 'carrierforpizza.com' "$O/endcard.png"

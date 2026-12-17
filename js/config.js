@@ -25,5 +25,15 @@ window.SITE_CONFIG = {
   VIDEO_URL: "assets/video/pizza-carrier-v5.mp4",
 
   // Still image shown on the video block before Play (optional)
-  VIDEO_POSTER: "assets/video/poster-v5.jpg"
+  VIDEO_POSTER: "assets/video/poster-v5.jpg",
+
+  // PayPal (developer.paypal.com → Apps & Credentials → Live → app → Client ID).
+  // The Client ID is public by design; never put the Secret here.
+  // When set, "Order cases" shows PayPal / card checkout after the form.
+  PAYPAL_CLIENT_ID: "AX0cZNEOhmqUZNOIhOR21G_DqUZddpKsqxtqRKm8pbtXQ3keJzvLL2C6iEikwMYWdugoGpcQD1mjnSk6",
+  // true while PAYPAL_CLIENT_ID is a Sandbox (test) ID: checkout shows a
+  // "test mode" note and no real money moves. Set false with the Live ID.
+  PAYPAL_TEST_MODE: true,
+  PRICE_PER_CASE: 35,      // USD per case of 300 carriers
+  SHIPPING_PER_ORDER: 5.99 // USD, flat per order
 };

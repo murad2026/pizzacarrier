@@ -265,31 +265,17 @@
 
     applyMode(mode());
 
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      errorBox.hidden = true;
-      if (!validate(form)) return;
+    function money(v) { return "$" + v.toFixed(2); }
+    function round2(v) { return Math.round(v * 100) / 100; }
 
-      var d = formToObject(form);
-      if (d.website) return; // honeypot filled → silently drop
-
-      var isOrder = mode() === "order";
+    // Everything the email to the team needs, from the current form values
+    function buildPayload(d, isOrder, n) {
       var place = d.city + ", " + d.state;
-      var n = parseInt(d.cases, 10) || 1;
-      var subject = isOrder
-        ? "[ORDER] " + n + " case" + (n === 1 ? "" : "s") + " — " + d.pizzeria_name + " — " + place
-        : "[TEST DRIVE] " + d.pizzeria_name + " — " + place;
-
-      if (!isSet(CFG.WEB3FORMS_ACCESS_KEY)) {
-        errorBox.textContent = ERROR_TEXT;
-        errorBox.hidden = false;
-        if (window.console) console.warn("Web3Forms access key is not set in js/config.js");
-        return;
-      }
-
       var payload = {
         access_key: CFG.WEB3FORMS_ACCESS_KEY,
-        subject: subject,
+        subject: isOrder
+          ? "[ORDER] " + n + " case" + (n === 1 ? "" : "s") + " — " + d.pizzeria_name + " — " + place
+          : "[TEST DRIVE] " + d.pizzeria_name + " — " + place,
         from_name: "carrierforpizza.com",
         replyto: d.email,
         "Request type": isOrder ? "Order" : "Free Test Drive (50 carriers)",
@@ -305,26 +291,191 @@
       };
       if (isOrder) payload["Number of cases"] = String(n);
       else payload["Agreed to share feedback"] = "Yes";
+      return payload;
+    }
 
+    function showSuccess(title, text) {
+      document.getElementById("order-success-title").textContent = title;
+      document.getElementById("order-success-text").textContent = text;
+      form.hidden = true;
+      success.hidden = false;
+      success.focus();
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg || ERROR_TEXT;
+      errorBox.hidden = false;
+      errorBox.scrollIntoView({ block: "center" });
+    }
+
+    /* ----- PayPal checkout (only in "Order cases" mode, only if configured) ----- */
+    var checkout = document.getElementById("checkout");
+    var ppReady = null; // Promise for the SDK
+    var pending = null; // { d, n, total } for the order being paid
+    var payEnabled = isSet(CFG.PAYPAL_CLIENT_ID) && !!checkout;
+    var PRICE = Number(CFG.PRICE_PER_CASE) || 35;
+    var SHIP = Number(CFG.SHIPPING_PER_ORDER);
+    if (isNaN(SHIP)) SHIP = 5.99;
+
+    function loadPayPal() {
+      if (ppReady) return ppReady;
+      ppReady = new Promise(function (resolve, reject) {
+        var s = document.createElement("script");
+        s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(CFG.PAYPAL_CLIENT_ID) +
+          "&currency=USD&intent=capture&components=buttons";
+        s.onload = function () { window.paypal ? resolve(window.paypal) : reject(new Error("PayPal SDK missing")); };
+        s.onerror = function () { ppReady = null; reject(new Error("PayPal SDK failed to load")); };
+        document.head.appendChild(s);
+      });
+      return ppReady;
+    }
+
+    var buttonsRendered = false;
+    function renderButtons(paypal) {
+      if (buttonsRendered) return;
+      buttonsRendered = true;
+      paypal.Buttons({
+        style: { layout: "vertical", color: "gold", shape: "rect", label: "pay" },
+        createOrder: function (data, actions) {
+          var p = pending, d = p.d;
+          return actions.order.create({
+            intent: "CAPTURE",
+            purchase_units: [{
+              description: ("Pizza Carrier — " + d.pizzeria_name).slice(0, 127),
+              custom_id: (d.pizzeria_name + " / " + d.zip).slice(0, 127),
+              amount: {
+                currency_code: "USD",
+                value: p.total.toFixed(2),
+                breakdown: {
+                  item_total: { currency_code: "USD", value: p.subtotal.toFixed(2) },
+                  shipping: { currency_code: "USD", value: SHIP.toFixed(2) }
+                }
+              },
+              items: [{
+                name: "Pizza Carrier — case of 300 carriers",
+                quantity: String(p.n),
+                unit_amount: { currency_code: "USD", value: PRICE.toFixed(2) },
+                category: "PHYSICAL_GOODS"
+              }]
+            }],
+            application_context: { brand_name: "Pizza Carrier", shipping_preference: "NO_SHIPPING" }
+          });
+        },
+        onApprove: function (data, actions) {
+          return actions.order.capture().then(function (res) {
+            var p = pending;
+            var cap = res && res.purchase_units && res.purchase_units[0] &&
+              res.purchase_units[0].payments && res.purchase_units[0].payments.captures &&
+              res.purchase_units[0].payments.captures[0];
+            var txn = cap ? cap.id : (res && res.id) || "—";
+            var payer = res && res.payer && res.payer.email_address;
+            var payload = buildPayload(p.d, true, p.n);
+            payload.subject = (CFG.PAYPAL_TEST_MODE === true ? "[TEST PAYMENT — DO NOT SHIP] " : "[PAID] ") + payload.subject;
+            payload["Payment"] = "PAID online via PayPal — " + money(p.total) + " (" + p.n + " × " + money(PRICE) + " + " + money(SHIP) + " shipping)";
+            payload["PayPal transaction ID"] = txn;
+            payload["PayPal order ID"] = (res && res.id) || data.orderID || "—";
+            if (payer) payload["PayPal payer email"] = payer;
+            track("purchase", { transaction_id: txn, value: p.total, currency: "USD", cases: p.n, src: p.d.src || "direct" });
+            // The money is already captured: thank the customer even if the email fails.
+            send(payload).catch(function () {
+              if (window.console) console.warn("Order email failed; PayPal txn " + txn);
+            });
+            showSuccess("Thank you! Your payment went through.",
+              "Order total " + money(p.total) + ". PayPal transaction " + txn +
+              ". We ship within 48 hours and will email you tracking details.");
+          });
+        },
+        onError: function (err) {
+          if (window.console) console.error(err);
+          showError("The payment didn’t go through. Please try again, or contact us and we’ll help.");
+        }
+      }).render("#paypal-buttons");
+    }
+
+    function openCheckout(d, n) {
+      var subtotal = round2(n * PRICE);
+      pending = { d: d, n: n, subtotal: subtotal, total: round2(subtotal + SHIP) };
+      document.getElementById("co-items").textContent = n + " case" + (n === 1 ? "" : "s") + " × " + money(PRICE);
+      document.getElementById("co-subtotal").textContent = money(subtotal);
+      document.getElementById("co-shipping").textContent = money(SHIP);
+      document.getElementById("co-total").textContent = money(pending.total);
+      document.getElementById("co-test").hidden = CFG.PAYPAL_TEST_MODE !== true;
+      submit.hidden = true;
+      checkout.hidden = false;
+      setFieldsLocked(true);
+      checkout.scrollIntoView({ block: "start", behavior: "smooth" });
+      track("begin_checkout", { value: pending.total, currency: "USD", cases: n });
+      var loading = document.getElementById("co-loading");
+      loading.hidden = false;
+      loadPayPal().then(function (paypal) {
+        loading.hidden = true;
+        renderButtons(paypal);
+      }).catch(function () {
+        loading.hidden = true;
+        showError("Online payment is unavailable right now. Please try again later or contact us.");
+      });
+    }
+
+    function closeCheckout() {
+      if (!checkout) return;
+      checkout.hidden = true;
+      submit.hidden = false;
+      setFieldsLocked(false);
+      pending = null;
+    }
+
+    // While the buyer pays, the details they confirmed must not change
+    function setFieldsLocked(lock) {
+      form.querySelectorAll(".field-grid input, .field-grid select, .field-grid textarea, .mode-toggle input")
+        .forEach(function (el) { el.disabled = lock; });
+    }
+
+    if (checkout) document.getElementById("co-edit").addEventListener("click", function () {
+      closeCheckout();
+      errorBox.hidden = true;
+      form.querySelector(".field-grid input").focus();
+    });
+
+    var baseApplyMode = applyMode;
+    applyMode = function (m) {
+      baseApplyMode(m);
+      if (payEnabled && m === "order") submit.textContent = "Continue to payment";
+    };
+    var baseReopen = reopen;
+    reopen = function () { closeCheckout(); baseReopen(); };
+    applyMode(mode());
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      errorBox.hidden = true;
+      if (!validate(form)) return;
+
+      var d = formToObject(form);
+      if (d.website) return; // honeypot filled → silently drop
+
+      var isOrder = mode() === "order";
+      var n = parseInt(d.cases, 10) || 1;
+
+      if (!isSet(CFG.WEB3FORMS_ACCESS_KEY)) {
+        showError(ERROR_TEXT);
+        if (window.console) console.warn("Web3Forms access key is not set in js/config.js");
+        return;
+      }
+
+      if (isOrder && payEnabled) { openCheckout(d, n); return; }
+
+      var payload = buildPayload(d, isOrder, n);
       submit.disabled = true;
       var label = submit.textContent;
       submit.textContent = "Sending…";
 
       send(payload).then(function () {
-        document.getElementById("order-success-title").textContent = isOrder
-          ? "Thank you! Your order request is in."
-          : "Thank you! Your Test Drive request is in.";
-        document.getElementById("order-success-text").textContent = isOrder
-          ? "We’ll contact you to confirm the shipping cost and next steps."
-          : "We’ll contact you to confirm shipping.";
-        form.hidden = true;
-        success.hidden = false;
-        success.focus();
+        showSuccess(
+          isOrder ? "Thank you! Your order request is in." : "Thank you! Your Test Drive request is in.",
+          isOrder ? "We’ll contact you to confirm the shipping cost and next steps." : "We’ll contact you to confirm shipping.");
         track(isOrder ? "order_submit" : "test_drive_submit", { src: d.src || "direct", cases: isOrder ? n : undefined });
       }).catch(function () {
-        errorBox.textContent = ERROR_TEXT;
-        errorBox.hidden = false;
-        errorBox.scrollIntoView({ block: "center" });
+        showError(ERROR_TEXT);
       }).then(function () {
         submit.disabled = false;
         submit.textContent = label;

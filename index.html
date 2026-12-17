@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=16">
+<link rel="stylesheet" href="css/styles.css?v=17">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -326,7 +326,7 @@
           <p class="form-note">One Free Test Drive per business. Free shipping within the US, ships within 48 hours.</p>
         </div>
         <div data-only="order" hidden>
-          <p class="form-note">$35 per case of 300 carriers, plus $5.99 shipping per order. Ships within 48 hours. We’ll contact you to confirm your order and payment.</p>
+          <p class="form-note">$35 per case of 300 carriers, plus $5.99 shipping per order. Pay online with PayPal or a card. Ships within 48 hours.</p>
         </div>
 
         <!-- hidden fields -->
@@ -337,6 +337,20 @@
 
         <p class="form-error" id="order-error" role="alert" hidden></p>
         <button class="btn btn-primary btn-block" type="submit" id="order-submit">Request my Free Test Drive</button>
+
+        <div class="checkout" id="checkout" hidden>
+          <h3 class="checkout-title">Order summary</h3>
+          <dl class="checkout-lines">
+            <div><dt id="co-items">1 case × $35.00</dt><dd id="co-subtotal">$35.00</dd></div>
+            <div><dt>Shipping</dt><dd id="co-shipping">$5.99</dd></div>
+            <div class="checkout-total"><dt>Total</dt><dd id="co-total">$40.99</dd></div>
+          </dl>
+          <p class="form-note">Pay securely with PayPal or a debit/credit card. No PayPal account needed.</p>
+          <p class="checkout-test" id="co-test" hidden>Test mode: payments are simulated, no real money is charged.</p>
+          <div id="paypal-buttons"></div>
+          <p class="form-note checkout-loading" id="co-loading">Loading payment options…</p>
+          <button type="button" class="btn-link" id="co-edit">← Edit order details</button>
+        </div>
       </form>
 
       <div class="form-result" id="order-success" tabindex="-1" hidden>
@@ -374,7 +388,7 @@
         </details>
         <details>
           <summary>How does ordering and shipping work?</summary>
-          <p>Carriers come 300 per case at $35 per case. Shipping is $5.99 per order, and we ship to all US states within 48 hours. After you send the form, we’ll contact you to confirm your order and payment.</p>
+          <p>Carriers come 300 per case at $35 per case. Shipping is $5.99 per order, and we ship to all US states within 48 hours. Choose “Order cases” in the form above, fill in your details and pay online with PayPal or a debit/credit card (no PayPal account needed).</p>
         </details>
       </div>
     </div>
@@ -417,7 +431,7 @@
   </div>
 </footer>
 
-<script src="js/config.js?v=16"></script>
-<script src="js/main.js?v=16"></script>
+<script src="js/config.js?v=17"></script>
+<script src="js/main.js?v=17"></script>
 </body>
 </html>

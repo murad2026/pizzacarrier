@@ -113,7 +113,16 @@
   }
 
   /* ---------- Visitors from the flyer QR code (?src=flyer) ---------- */
+  // Flyer QR codes: front ?src=flyer → video, back ?src=flyer-order → order form
   function setupFlyer() {
+    if (SRC === "flyer-order") {
+      var radio = document.querySelector('#order-form input[name="mode"][value="order"]');
+      if (radio) { radio.checked = true; radio.dispatchEvent(new Event("change")); }
+      var o = document.getElementById("order");
+      if (o) o.scrollIntoView({ block: "start" });
+      track("flyer_visit", { src: "flyer-order" });
+      return;
+    }
     if (SRC !== "flyer") return;
     document.body.classList.add("is-flyer");
     var v = document.getElementById("video");

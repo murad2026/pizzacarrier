@@ -35,5 +35,13 @@ window.SITE_CONFIG = {
   // "test mode" note and no real money moves. Set false with the Live ID.
   PAYPAL_TEST_MODE: false,
   PRICE_PER_CASE: 35,      // USD per case of 300 carriers
-  SHIPPING_PER_ORDER: 5.99 // USD, flat per order
+  SHIPPING_PER_ORDER: 5.99, // USD, flat per order
+
+  // Promo codes for "Order cases": SHA-256 of the code in UPPER CASE, so the
+  // code itself is not readable in the page source. Percent off the cases
+  // (shipping not discounted). Make a hash: echo -n CODE | sha256sum
+  // The client sends the code by email; order emails show which code was used.
+  PROMO_CODES: [
+    { sha256: "7838ff966405905a0ea4cd26897ed2fae6d8dd77416cf3d5c318a47cbdba64ea", percent: 10 } // feedback reward
+  ]
 };

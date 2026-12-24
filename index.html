@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20">
+<link rel="stylesheet" href="css/styles.css?v=21">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -303,6 +303,10 @@
             <label for="f-cases">Number of cases <span class="req" aria-hidden="true">*</span></label>
             <input id="f-cases" name="cases" type="number" min="1" step="1" value="1" inputmode="numeric">
           </div>
+          <div class="field field--full" data-only="order" hidden>
+            <label for="f-promo">Promo code <span class="optional">(optional)</span></label>
+            <input id="f-promo" name="promo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          </div>
           <div class="field field--full">
             <label for="f-comment">Comment <span class="optional">(optional)</span></label>
             <textarea id="f-comment" name="comment" rows="3"></textarea>
@@ -334,6 +338,7 @@
           <h3 class="checkout-title">Order summary</h3>
           <dl class="checkout-lines">
             <div><dt id="co-items">1 case × $35.00</dt><dd id="co-subtotal">$35.00</dd></div>
+            <div id="co-discount-row" hidden><dt id="co-discount-label">Discount</dt><dd id="co-discount">−$0.00</dd></div>
             <div><dt>Shipping</dt><dd id="co-shipping">$5.99</dd></div>
             <div class="checkout-total"><dt>Total</dt><dd id="co-total">$40.99</dd></div>
           </dl>
@@ -423,7 +428,7 @@
   </div>
 </footer>
 
-<script src="js/config.js?v=20"></script>
-<script src="js/main.js?v=20"></script>
+<script src="js/config.js?v=21"></script>
+<script src="js/main.js?v=21"></script>
 </body>
 </html>

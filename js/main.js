@@ -275,6 +275,22 @@
     applyMode(mode());
 
     function money(v) { return "$" + v.toFixed(2); }
+
+    // Resolves to { code, percent } for a valid promo code, null for an empty
+    // field, or false for a code that does not match.
+    function checkPromo(raw) {
+      var code = (raw || "").trim().toUpperCase();
+      if (!code) return Promise.resolve(null);
+      var list = Array.isArray(CFG.PROMO_CODES) ? CFG.PROMO_CODES : [];
+      if (!list.length || !(window.crypto && crypto.subtle)) return Promise.resolve(false);
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(code)).then(function (buf) {
+        var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && list[i].sha256 === hex) return { code: code, percent: Number(list[i].percent) || 0 };
+        }
+        return false;
+      });
+    }
     function round2(v) { return Math.round(v * 100) / 100; }
 
     // Everything the email to the team needs, from the current form values
@@ -355,10 +371,14 @@
               amount: {
                 currency_code: "USD",
                 value: p.total.toFixed(2),
-                breakdown: {
-                  item_total: { currency_code: "USD", value: p.subtotal.toFixed(2) },
-                  shipping: { currency_code: "USD", value: SHIP.toFixed(2) }
-                }
+                breakdown: (function () {
+                  var b = {
+                    item_total: { currency_code: "USD", value: p.subtotal.toFixed(2) },
+                    shipping: { currency_code: "USD", value: SHIP.toFixed(2) }
+                  };
+                  if (p.discount > 0) b.discount = { currency_code: "USD", value: p.discount.toFixed(2) };
+                  return b;
+                })()
               },
               items: [{
                 name: "Pizza Carrier — case of 300 carriers",
@@ -380,7 +400,9 @@
             var payer = res && res.payer && res.payer.email_address;
             var payload = buildPayload(p.d, true, p.n);
             payload.subject = (CFG.PAYPAL_TEST_MODE === true ? "[TEST PAYMENT — DO NOT SHIP] " : "[PAID] ") + payload.subject;
-            payload["Payment"] = "PAID online via PayPal — " + money(p.total) + " (" + p.n + " × " + money(PRICE) + " + " + money(SHIP) + " shipping)";
+            payload["Payment"] = "PAID online via PayPal — " + money(p.total) + " (" + p.n + " × " + money(PRICE) +
+              (p.discount > 0 ? " − " + money(p.discount) + " discount" : "") + " + " + money(SHIP) + " shipping)";
+            if (p.promo) payload["Promo code"] = p.promo.code + " (" + p.promo.percent + "% off cases, −" + money(p.discount) + ")";
             payload["PayPal transaction ID"] = txn;
             payload["PayPal order ID"] = (res && res.id) || data.orderID || "—";
             if (payer) payload["PayPal payer email"] = payer;
@@ -401,11 +423,15 @@
       }).render("#paypal-buttons");
     }
 
-    function openCheckout(d, n) {
+    function openCheckout(d, n, promo) {
       var subtotal = round2(n * PRICE);
-      pending = { d: d, n: n, subtotal: subtotal, total: round2(subtotal + SHIP) };
+      var discount = promo ? round2(subtotal * promo.percent / 100) : 0;
+      pending = { d: d, n: n, subtotal: subtotal, discount: discount, promo: promo || null, total: round2(subtotal - discount + SHIP) };
       document.getElementById("co-items").textContent = n + " case" + (n === 1 ? "" : "s") + " × " + money(PRICE);
       document.getElementById("co-subtotal").textContent = money(subtotal);
+      document.getElementById("co-discount-row").hidden = !(discount > 0);
+      document.getElementById("co-discount-label").textContent = promo ? "Promo " + promo.code + " (" + promo.percent + "% off)" : "Discount";
+      document.getElementById("co-discount").textContent = "−" + money(discount);
       document.getElementById("co-shipping").textContent = money(SHIP);
       document.getElementById("co-total").textContent = money(pending.total);
       document.getElementById("co-test").hidden = CFG.PAYPAL_TEST_MODE !== true;
@@ -471,9 +497,22 @@
         return;
       }
 
-      if (isOrder && payEnabled) { openCheckout(d, n); return; }
+      if (isOrder && payEnabled) {
+        var promoInput = document.getElementById("f-promo");
+        checkPromo(d.promo).then(function (promo) {
+          if (promo === false) {
+            fieldError(promoInput, "This promo code isn’t valid. Check the code or leave the field empty.");
+            promoInput.focus();
+            return;
+          }
+          fieldError(promoInput, null);
+          openCheckout(d, n, promo);
+        });
+        return;
+      }
 
       var payload = buildPayload(d, isOrder, n);
+      if (isOrder && d.promo) payload["Promo code (entered, not checked)"] = d.promo;
       submit.disabled = true;
       var label = submit.textContent;
       submit.textContent = "Sending…";

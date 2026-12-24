@@ -31,6 +31,7 @@ Any value that still starts with `YOUR_` is treated as not configured, and that 
 | `PAYPAL_CLIENT_ID` | PayPal REST app Client ID (developer.paypal.com → Apps & Credentials → **Live** → app). Public by design; never put the Secret anywhere in this repo. When set, "Order cases" shows an order summary and PayPal / card buttons; after payment the order (with the PayPal transaction ID) is emailed via Web3Forms. Currently the **Live** ID (real payments). |
 | `PAYPAL_TEST_MODE` | `true` while the Client ID is a Sandbox one: checkout shows a "Test mode" note and order emails are marked "TEST PAYMENT — DO NOT SHIP". Set to `false` together with the Live Client ID. |
 | `PRICE_PER_CASE`, `SHIPPING_PER_ORDER` | Prices used in checkout (USD): $35 per case, $5.99 shipping per order. Keep in sync with the text on the page. |
+| `PROMO_CODES` | Promo codes for online orders: SHA-256 of the code in upper case + percent off cases (shipping is not discounted). Hash a new code with `echo -n CODE \| sha256sum`. Current: the 10% feedback-reward code. |
 
 GA4 (and Clarity) events: `test_drive_submit`, `order_submit`, `feedback_submit`, `flyer_visit`, `phone_click`, `email_click`.
 

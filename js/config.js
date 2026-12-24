@@ -30,10 +30,10 @@ window.SITE_CONFIG = {
   // PayPal (developer.paypal.com → Apps & Credentials → Live → app → Client ID).
   // The Client ID is public by design; never put the Secret here.
   // When set, "Order cases" shows PayPal / card checkout after the form.
-  PAYPAL_CLIENT_ID: "AX0cZNEOhmqUZNOIhOR21G_DqUZddpKsqxtqRKm8pbtXQ3keJzvLL2C6iEikwMYWdugoGpcQD1mjnSk6",
+  PAYPAL_CLIENT_ID: "BAAFaRIiL3nzody9J5u0c7E-uSQ5j3ufJ5d31nZS8lwTVIiUm9rOcnU5KZ-UGuZlibmPMEr9Ce3I7KPL6k",
   // true while PAYPAL_CLIENT_ID is a Sandbox (test) ID: checkout shows a
   // "test mode" note and no real money moves. Set false with the Live ID.
-  PAYPAL_TEST_MODE: true,
+  PAYPAL_TEST_MODE: false,
   PRICE_PER_CASE: 35,      // USD per case of 300 carriers
   SHIPPING_PER_ORDER: 5.99 // USD, flat per order
 };
